@@ -7,3 +7,7 @@ Thumbs.db
 # dataset and model files pulled or written by the notebooks
 cifar10/
 *.pt
+
+# duplicate downloads
+* (1).ipynb
+* (2).ipynb
