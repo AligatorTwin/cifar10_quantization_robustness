@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CIFAR 10 quantization and robustness</title>
+<style>
+  body { font-family: "Segoe UI", Arial, sans-serif; margin: 44px auto; max-width: 720px; color: #222; line-height: 1.6; }
+  h1 { font-size: 24px; margin-bottom: 4px; }
+  h2 { font-size: 15px; text-transform: uppercase; letter-spacing: .08em; color: #666; margin-top: 34px; }
+  p.lead { color: #555; margin-top: 0; }
+  ul { padding-left: 20px; }
+  li { margin: 7px 0; }
+  a { color: #0b5cad; }
+  .url { font-family: Consolas, monospace; font-size: 13px; background: #f4f4f4; padding: 8px 10px; display: block; margin: 10px 0; word-break: break-all; }
+  .note { color: #777; font-size: 13px; }
+  footer { margin-top: 40px; font-size: 13px; color: #777; border-top: 1px solid #ddd; padding-top: 12px; }
+</style>
+</head>
+<body>
+
+<h1>CIFAR 10 quantization and robustness</h1>
+<p class="lead">Quantizing a small image model to 8, 4 and 2 bits, then testing it under attacks and bad image conditions.</p>
+
+<h2>Repository</h2>
+<a class="url" href="https://github.com/AligatorTwin/cifar10_quantization_robustness">https://github.com/AligatorTwin/cifar10_quantization_robustness</a>
+<p>The notebooks are stored with their results inside, so they open and read directly on GitHub. No setup needed.</p>
+
+<h2>Robustness study, current</h2>
+<ul>
+  <li><a href="https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/Robustness_vs_Quantization_v3.ipynb">v3, the run to quote</a> &nbsp;|&nbsp; <a href="https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/Robustness_vs_Quantization_v3.ipynb">open in Colab</a></li>
+  <li><a href="https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/Robustness_vs_Quantization_v3.ORIGINAL.ipynb">v3 before the protocol fixes</a> <span class="note">(the before baseline, do not quote)</span></li>
+</ul>
+
+<h2>Earlier runs</h2>
+<ul>
+  <li><a href="https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/03_robustness/Robustness_vs_Quantization_v2.ipynb">Robustness v2</a> <span class="note">(superseded by v3)</span> &nbsp;|&nbsp; <a href="https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/03_robustness/Robustness_vs_Quantization_v2.ipynb">open in Colab</a></li>
+  <li><a href="https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/03_robustness/Robustness_vs_Quantization.ipynb">Robustness v1</a> &nbsp;|&nbsp; <a href="https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/03_robustness/Robustness_vs_Quantization.ipynb">open in Colab</a></li>
+  <li><a href="https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/01_first_attempt/Untitled12.ipynb">First attempt, the one that failed</a> &nbsp;|&nbsp; <a href="https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/01_first_attempt/Untitled12.ipynb">open in Colab</a></li>
+</ul>
+
+<h2>Quantization study</h2>
+<ul>
+  <li><a href="https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/02_quantization/Quantization_FP32_vs_INT8.ipynb">Quantization study</a> &nbsp;|&nbsp; <a href="https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/02_quantization/Quantization_FP32_vs_INT8.ipynb">open in Colab</a></li>
+</ul>
+
+<h2>Download the whole project</h2>
+<a class="url" href="https://github.com/AligatorTwin/cifar10_quantization_robustness/archive/refs/heads/main.zip">https://github.com/AligatorTwin/cifar10_quantization_robustness/archive/refs/heads/main.zip</a>
+<p>Or on the repository page use the green Code button, then Download ZIP.</p>
+
+<footer>Each folder has a README with that stage's results. Colab links open a runnable copy without downloading anything.</footer>
+
+</body>
+</html>

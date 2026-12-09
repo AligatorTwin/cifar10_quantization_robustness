@@ -1,0 +1,25 @@
+CIFAR 10 quantization and robustness
+
+Repository
+https://github.com/AligatorTwin/cifar10_quantization_robustness
+
+Robustness study, current (v3), open in Colab
+https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/Robustness_vs_Quantization_v3.ipynb
+
+Robustness study, v3 before the protocol fixes (the before baseline)
+https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/Robustness_vs_Quantization_v3.ORIGINAL.ipynb
+
+Robustness study, v2 (superseded by v3), open in Colab
+https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/03_robustness/Robustness_vs_Quantization_v2.ipynb
+
+Robustness study, v1, open in Colab
+https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/03_robustness/Robustness_vs_Quantization.ipynb
+
+Quantization study, open in Colab
+https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/02_quantization/Quantization_FP32_vs_INT8.ipynb
+
+First attempt, the one that failed
+https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/01_first_attempt/Untitled12.ipynb
+
+Download the whole project as a zip
+https://github.com/AligatorTwin/cifar10_quantization_robustness/archive/refs/heads/main.zip

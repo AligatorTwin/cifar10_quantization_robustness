@@ -1,5 +1,15 @@
+# Core
 torch
 torchvision
 numpy
 pandas
 matplotlib
+
+# ImageNet-C corruptions, 15 types. The notebook installs this if missing.
+scipy
+scikit-image
+imagecorruptions
+
+# AutoAttack is not on PyPI. The notebook clones it:
+#   git clone --depth 1 https://github.com/fra31/auto-attack
+# or: pip install git+https://github.com/fra31/auto-attack
