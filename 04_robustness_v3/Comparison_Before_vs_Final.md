@@ -123,23 +123,7 @@ Three readings that matter:
 • **INT2-PTQ is the exception, and it is a warning about reading macro precision.** Macro P 54.01 against macro R 29.95. The model puts most of its mass on a few classes: airplane is caught 85.5% of the time, deer only 4.9%, frog 14.7%. Precision is averaged over all ten classes including the ones it almost never predicts, and the few predictions it does make there are usually right. Macro P and macro R therefore pull in opposite directions on a collapsed model. Read macro F1 (30.14) or recall.
 • **Top-2 tracks top-1.** FP32 92.26 vs 80.74 means its misses are usually near misses. The top-1 to top-2 gap stays between 10.8 and 12.8 pp down the table, so quantization is not producing wild off-manifold errors, just a narrower margin.
 
-## Claim evaluation, before vs after
 
-| claim | before | after | reproduced |
-|---|---|---|---|
-| 1. Quantized beats FP32 on adversarial | PTQ order 8 > 4 > 2 | PTQ 8 > 4 > 2, QAT 8 > 4 > 2 | no, higher bits win |
-| 1. Lower bits are tougher | false | false | no |
-| 2. FP32 beats quantized on natural | FP32 3rd of 7 | FP32 3rd of 7 | no |
-| 2. Higher bits are tougher on natural | PTQ order 8 > 4 > 2 | PTQ and QAT both 8 > 4 > 2 | yes |
-| 2. Quantized degrades faster with severity | not measured | FP32 drops 23.2 pp sev1→sev5, INT8-QAT 23.1 | no, curves are parallel |
-| 3. Impulse noise worst | defocus 20.4, elastic 20.9 | elastic 19.6, defocus 20.6 | no, impulse is mid pack at 29.2 |
-| 3. Brightness mildest | 72.59 | 72.60 | yes |
-
-The claim verdicts are identical in all three runs. That is the important line: **the bugs did not flip any conclusion.** They only made the L-1, L-2 and AutoAttack cells unquotable. The finding that RobustMQ's claims 1 and 3 do not reproduce on CIFAR-10 with weight-only quantization stands, and now it stands on valid numbers with a usable AutoAttack column.
-
-Score against the paper's 10 testable assertions: **4 reproduce** (AutoAttack strongest, AA > PGD > FGSM, higher bits tougher on natural, brightness mildest), **1 partial** (glass blur, 5th of 15), **5 fail** (quantized above FP32 adversarially, lower bits tougher adversarially, FP32 above all quantized naturally, impulse noise worst, severity curves fanning).
-
-The paper's claim that L-inf is harsher than L-2 and L-1 is **not testable in this notebook**. With the `eps × 3072` radius the L-1 ball strictly contains the others, so L-1 always wins: FP32 reads 3.68 under PGD-l1 2/255 against 12.38 under PGD-linf. That is the scaling, not a model property.
 
 ## Why the claims fail, one line each
 
@@ -158,4 +142,4 @@ The paper's claim that L-inf is harsher than L-2 and L-1 is **not testable in th
 
 ## Known stale text in the notebook
 
-The markdown cell still says corruptions run on 1000 images (config is 2000), still says `AUTOATTACK_N` 1000 in the cost paragraph (config is 5000), and still estimates 40 to 70 minutes for a run that AutoAttack now dominates. These do not affect any number, but they will mislead a reader who checks the config against the prose.
+The markdown cell still says corruptions run on 1000 images (config is 2000), still says `AUTOATTACK_N` 1000 in the cost paragraph (config is 5000), and still estimates 40 to 70 minutes for a run that AutoAttack now dominates. These do not affect any number,
