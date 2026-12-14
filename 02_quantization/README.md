@@ -2,16 +2,16 @@
 
 Train a small CNN on CIFAR 10, then quantize that same trained model to 8 bit and 4 bit and compare all three.
 
-• Notebook : `Quantization_FP32_vs_INT8.ipynb`
-• Metrics write up : `Metrics_Explained.docx`
-• Report : `02_New_Implementation_FP32_vs_INT8.docx`
-• Work log : `27-10-2026.md`
+- Notebook : `Quantization_FP32_vs_INT8.ipynb`
+- Metrics write up : `Metrics_Explained.docx`
+- Report : `02_New_Implementation_FP32_vs_INT8.docx`
+- Work log : `27-10-2026.md`
 
 ## How to run
 
-• Open in Colab, set the runtime to T4 GPU, run all.
-• On CPU it trains on 12000 images instead of 50000 and the accuracy is lower.
-• The first cell downloads CIFAR 10, about 170 MB.
+- Open in Colab, set the runtime to T4 GPU, run all.
+- On CPU it trains on 12000 images instead of 50000 and the accuracy is lower.
+- The first cell downloads CIFAR 10, about 170 MB.
 
 ## What the notebook does, in order
 
@@ -40,18 +40,18 @@ All three models on the same 10000 test photos, same trained weights, no retrain
 | weight storage | float32 | int8 | int4 packed |
 | agreement with 32 bit | 100 percent | 98.14 percent | 89.41 percent |
 
-• 8 bit: 85 photos went right to wrong, 63 went wrong to right. Net effect 22 photos.
-• 4 bit: 558 went right to wrong, 272 went wrong to right. Net effect 286 photos.
-• The 8 bit weights use 241 of the 256 possible levels.
-• 4 bit latency is not a speed claim. PyTorch has no 4 bit kernel, so it unpacks and multiplies in float.
+- 8 bit: 85 photos went right to wrong, 63 went wrong to right. Net effect 22 photos.
+- 4 bit: 558 went right to wrong, 272 went wrong to right. Net effect 286 photos.
+- The 8 bit weights use 241 of the 256 possible levels.
+- 4 bit latency is not a speed claim. PyTorch has no 4 bit kernel, so it unpacks and multiplies in float.
 
 ## What the metrics showed that accuracy hid
 
-• At 8 bit nothing moved. Macro F1 80.77 against 80.94, inside the noise.
-• At 4 bit the damage is lopsided, not uniform. Deer recall 80.9 down to 69.3, frog 86.0 down to 75.5, dog 73.4 down to 63.3. But bird goes up 68.7 to 72.1 and cat up 65.3 to 69.3.
-• Cat precision collapses at 4 bit, 64.5 down to 53.1. It misses fewer cats but calls many more non cats a cat.
-• The confusions change shape. At 8 bit the top errors are dog read as cat, 175 photos, and cat read as dog, 137. At 4 bit, frog and deer are read as cat, 131 and 112.
-• Top 2 accuracy barely moves, so the model is unsure at 4 bit rather than lost.
+- At 8 bit nothing moved. Macro F1 80.77 against 80.94, inside the noise.
+- At 4 bit the damage is lopsided, not uniform. Deer recall 80.9 down to 69.3, frog 86.0 down to 75.5, dog 73.4 down to 63.3. But bird goes up 68.7 to 72.1 and cat up 65.3 to 69.3.
+- Cat precision collapses at 4 bit, 64.5 down to 53.1. It misses fewer cats but calls many more non cats a cat.
+- The confusions change shape. At 8 bit the top errors are dog read as cat, 175 photos, and cat read as dog, 137. At 4 bit, frog and deer are read as cat, 131 and 112.
+- Top 2 accuracy barely moves, so the model is unsure at 4 bit rather than lost.
 
 ## Per class F1
 
@@ -70,16 +70,16 @@ All three models on the same 10000 test photos, same trained weights, no retrain
 
 ## Extra cells
 
-• A proof cell. Checks weight dtype, layer names, value counts, file size, CPU only kernels and 4 bit packing.
-• A bit width sweep, 8 down to 2 bits, to show where accuracy breaks.
-• A weights against activations test.
-• A calibration test. The same 8 bit model fed wrong calibration photos.
-• A metrics cell that writes `metrics_by_class.csv` and one confusion csv per model.
+- A proof cell. Checks weight dtype, layer names, value counts, file size, CPU only kernels and 4 bit packing.
+- A bit width sweep, 8 down to 2 bits, to show where accuracy breaks.
+- A weights against activations test.
+- A calibration test. The same 8 bit model fed wrong calibration photos.
+- A metrics cell that writes `metrics_by_class.csv` and one confusion csv per model.
 
 ## Notes
 
-• Every model uses the same trained weights. No retraining anywhere.
-• Every model sees the same test photos in the same order.
-• Calibration uses training photos only, so the test set stays untouched.
-• Runs are seeded and repeat.
-• The numbers above come from the latest saved run. An earlier run gave 80.66 and 80.61 for the first two, so expect small changes when the model retrains.
+- Every model uses the same trained weights. No retraining anywhere.
+- Every model sees the same test photos in the same order.
+- Calibration uses training photos only, so the test set stays untouched.
+- Runs are seeded and repeat.
+- The numbers above come from the latest saved run. An earlier run gave 80.66 and 80.61 for the first two, so expect small changes when the model retrains.

@@ -119,9 +119,9 @@ Precision, recall, F1, macro average, top-2 and the confusion matrix are in `Rob
 
 Three readings that matter:
 
-• **On clean data every healthy model collapses to accuracy.** Macro F1 sits 0.05 to 0.23 pp below accuracy for the six non-collapsed models. That is expected on a balanced test set, not a bug. The block earns its place only under attack, where the classes stop behaving alike.
-• **INT2-PTQ is the exception, and it is a warning about reading macro precision.** Macro P 54.01 against macro R 29.95. The model puts most of its mass on a few classes: airplane is caught 85.5% of the time, deer only 4.9%, frog 14.7%. Precision is averaged over all ten classes including the ones it almost never predicts, and the few predictions it does make there are usually right. Macro P and macro R therefore pull in opposite directions on a collapsed model. Macro F1 (30.14) and recall are the informative figures there.
-• **Top-2 tracks top-1.** FP32 92.26 vs 80.74 means its misses are usually near misses. The top-1 to top-2 gap stays between 10.8 and 12.8 pp down the table, so quantization is not producing wild off-manifold errors, just a narrower margin.
+- **On clean data every healthy model collapses to accuracy.** Macro F1 sits 0.05 to 0.23 pp below accuracy for the six non-collapsed models. That is expected on a balanced test set, not a bug. The block earns its place only under attack, where the classes stop behaving alike.
+- **INT2-PTQ is the exception, and it is a warning about reading macro precision.** Macro P 54.01 against macro R 29.95. The model puts most of its mass on a few classes: airplane is caught 85.5% of the time, deer only 4.9%, frog 14.7%. Precision is averaged over all ten classes including the ones it almost never predicts, and the few predictions it does make there are usually right. Macro P and macro R therefore pull in opposite directions on a collapsed model. Macro F1 (30.14) and recall are the informative figures there.
+- **Top-2 tracks top-1.** FP32 92.26 vs 80.74 means its misses are usually near misses. The top-1 to top-2 gap stays between 10.8 and 12.8 pp down the table, so quantization is not producing wild off-manifold errors, just a narrower margin.
 
 ## Claim evaluation, before vs after
 
@@ -143,17 +143,17 @@ The paper's claim that L-inf is harsher than L-2 and L-1 is **not testable in th
 
 ## Why the claims fail, one line each
 
-• **Claim 1 fails because of weight-only quantization.** Rounding weights alone perturbs the function by a fraction of what activation quantization does. The paper quantizes activations at every width, and that is where the extra adversarial sensitivity comes from. 4 and 2 bit here are weight-only.
-• **Claim 2 half fails because the model is too small.** On a 2.3M parameter CNN, FP32 and INT8 are the same function to within the noise, so "FP32 is cleanest" has nothing to bite on. The bit ordering part survives because it is a real effect.
-• **Claim 3 fails because it is a claim about ImageNet-C frequencies.** Elastic transform and defocus blur hurt this CNN more than impulse noise does; the paper's ranking comes from a ResNet-18 scale model on ImageNet, where impulse noise is genuinely the worst.
+- **Claim 1 fails because of weight-only quantization.** Rounding weights alone perturbs the function by a fraction of what activation quantization does. The paper quantizes activations at every width, and that is where the extra adversarial sensitivity comes from. 4 and 2 bit here are weight-only.
+- **Claim 2 half fails because the model is too small.** On a 2.3M parameter CNN, FP32 and INT8 are the same function to within the noise, so "FP32 is cleanest" has nothing to bite on. The bit ordering part survives because it is a real effect.
+- **Claim 3 fails because it is a claim about ImageNet-C frequencies.** Elastic transform and defocus blur hurt this CNN more than impulse noise does; the paper's ranking comes from a ResNet-18 scale model on ImageNet, where impulse noise is genuinely the worst.
 
 ## Limitations and open questions
 
-• Only the current notebook carries usable L-1, L-2 and AutoAttack numbers. ORIGINAL predates the protocol fixes, and the pass-1 figures in `07-12-2026.md` predate AutoAttack at 5000 images.
-• `WCAR(all norms)` equals the L-1 result by construction, because the `eps × 3072` ball contains the others. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
-• INT2-QAT varies by 5.5 pp under AutoAttack between training runs. It is the weakest model at 0.5/255 (59.20) and the strongest at 2/255 (13.22); that non-monotonic profile is consistent with gradient masking rather than robustness. Standard AutoAttack includes Square, so it is not purely gradient obfuscation, but a per-component breakdown would settle it.
-• One seed. Error bars for the model-to-model gaps, INT2-QAT in particular, need at least three.
-• Stage 3, activation quantization with Brevitas DoReFa or LSQ, is what would test the claim-1 explanation directly.
+- Only the current notebook carries usable L-1, L-2 and AutoAttack numbers. ORIGINAL predates the protocol fixes, and the pass-1 figures in `07-12-2026.md` predate AutoAttack at 5000 images.
+- `WCAR(all norms)` equals the L-1 result by construction, because the `eps × 3072` ball contains the others. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
+- INT2-QAT varies by 5.5 pp under AutoAttack between training runs. It is the weakest model at 0.5/255 (59.20) and the strongest at 2/255 (13.22); that non-monotonic profile is consistent with gradient masking rather than robustness. Standard AutoAttack includes Square, so it is not purely gradient obfuscation, but a per-component breakdown would settle it.
+- One seed. Error bars for the model-to-model gaps, INT2-QAT in particular, need at least three.
+- Stage 3, activation quantization with Brevitas DoReFa or LSQ, is what would test the claim-1 explanation directly.
 
 ## Known stale text in the notebook
 

@@ -4,26 +4,26 @@ The RobustMQ protocol brought up to the paper's own definitions, run on the same
 
 ## Files
 
-• `Robustness_vs_Quantization_v3.ipynb` : the current run. 5000 images, all attacks, all metrics.
-• `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : the same notebook before the two protocol fixes, retained to document the pre-fix state. Its L-1, L-2 and AutoAttack columns are not comparable with the current run.
-• `30-11-2026.md` : what was wrong with ORIGINAL, and the evidence that exposed it.
-• `07-12-2026.md` : the fix log. Reports the pass-1 numbers, which the current run supersedes.
-• `Comparison_Before_vs_Final.md` : the before/after table and the claim verdict.
+- `Robustness_vs_Quantization_v3.ipynb` : the current run. 5000 images, all attacks, all metrics.
+- `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : the same notebook before the two protocol fixes, retained to document the pre-fix state. Its L-1, L-2 and AutoAttack columns are not comparable with the current run.
+- `30-11-2026.md` : what was wrong with ORIGINAL, and the evidence that exposed it.
+- `07-12-2026.md` : the fix log. Reports the pass-1 numbers, which the current run supersedes.
+- `Comparison_Before_vs_Final.md` : the before/after table and the claim verdict.
 
 ## What v3 changes over v2
 
-• Attacks. FGSM L-inf, PGD L-1, PGD L-2, PGD L-inf, plus AutoAttack L-inf.
-• Budgets. 0.5/255, 1/255, 2/255, 4/255. 0.5/255 is the paper's small budget, where their WCAR differences are supposed to show.
-• Corruptions. 15 official ImageNet-C types at 5 severities, 75 conditions, replacing 10 hand written ones at 3.
-• Models. The same seven. Weight-only at 4 and 2 bit.
-• Images. 5000 for clean, resize and all 16 attack conditions; 2000 for corruptions; 5000 for AutoAttack.
-• Metrics. Every condition accumulates a 10x10 confusion matrix, which gives precision, recall, F1, macro average, top 2 and the matrix itself at no extra GPU cost.
+- Attacks. FGSM L-inf, PGD L-1, PGD L-2, PGD L-inf, plus AutoAttack L-inf.
+- Budgets. 0.5/255, 1/255, 2/255, 4/255. 0.5/255 is the paper's small budget, where their WCAR differences are supposed to show.
+- Corruptions. 15 official ImageNet-C types at 5 severities, 75 conditions, replacing 10 hand written ones at 3.
+- Models. The same seven. Weight-only at 4 and 2 bit.
+- Images. 5000 for clean, resize and all 16 attack conditions; 2000 for corruptions; 5000 for AutoAttack.
+- Metrics. Every condition accumulates a 10x10 confusion matrix, which gives precision, recall, F1, macro average, top 2 and the matrix itself at no extra GPU cost.
 
 ## How to run
 
-• Colab or Kaggle, T4 GPU, run all.
-• Internet must be on. The notebook installs `imagecorruptions` and clones AutoAttack.
-• AutoAttack at 5000 images is the dominant cost. The "40 to 70 minutes" quoted in `07-12-2026.md` predates that change and no longer holds.
+- Colab or Kaggle, T4 GPU, run all.
+- Internet must be on. The notebook installs `imagecorruptions` and clones AutoAttack.
+- AutoAttack at 5000 images is the dominant cost. The "40 to 70 minutes" quoted in `07-12-2026.md` predates that change and no longer holds.
 
 ## Results
 
@@ -63,11 +63,11 @@ INT2-PTQ is the exception. Its macro precision (54.01) is far above its recall (
 
 ## What the results say
 
-• 8 bit ties with 32 bit in every family. Nothing is gained and nothing is lost.
-• 4 bit pays about 2.5 points clean, and the plain 4 bit model is the clear loser under corruptions (mNR 33.84).
-• 2 bit without QAT is not a model (29.88 clean). With QAT it recovers to 78.08.
-• Bit order is monotone, 8 > 4 > 2, in both PTQ and QAT, for natural robustness and at the mild adversarial budget. Under strong attacks the order is not monotone; see the limitations below.
-• AutoAttack is strictly stronger than PGD-linf on all seven models. That is the sanity check that the column is correct.
+- 8 bit ties with 32 bit in every family. Nothing is gained and nothing is lost.
+- 4 bit pays about 2.5 points clean, and the plain 4 bit model is the clear loser under corruptions (mNR 33.84).
+- 2 bit without QAT is not a model (29.88 clean). With QAT it recovers to 78.08.
+- Bit order is monotone, 8 > 4 > 2, in both PTQ and QAT, for natural robustness and at the mild adversarial budget. Under strong attacks the order is not monotone; see the limitations below.
+- AutoAttack is strictly stronger than PGD-linf on all seven models. That is the sanity check that the column is correct.
 
 ## Against the paper
 
@@ -77,7 +77,7 @@ The paper's claim that L-inf is harsher than L-2 and L-1 is not testable here. W
 
 ## Limitations
 
-• `WCAR(all norms)` is dominated by L-1. With radius eps times 3072 the L-1 ball contains the L-2 and L-inf balls, so the aggregate equals the L-1 result. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
-• The bit ordering is not monotone under the strong attacks. At PGD-linf 2/255 the QAT order is INT2 16.90, INT8 14.26, INT4 12.98, and INT2-QAT is also the weakest model at 0.5/255. That pattern is consistent with gradient masking rather than robustness; a per-component AutoAttack breakdown would settle it.
-• INT2-QAT is not stable across training runs. AutoAttack survival was 7.70 in one run and 13.22 in the next, about six standard errors apart.
-• One seed, CIFAR-10, and a 2.3M weight CNN. Quantization at 4 and 2 bit is weight-only; the paper quantizes activations at every width.
+- `WCAR(all norms)` is dominated by L-1. With radius eps times 3072 the L-1 ball contains the L-2 and L-inf balls, so the aggregate equals the L-1 result. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
+- The bit ordering is not monotone under the strong attacks. At PGD-linf 2/255 the QAT order is INT2 16.90, INT8 14.26, INT4 12.98, and INT2-QAT is also the weakest model at 0.5/255. That pattern is consistent with gradient masking rather than robustness; a per-component AutoAttack breakdown would settle it.
+- INT2-QAT is not stable across training runs. AutoAttack survival was 7.70 in one run and 13.22 in the next, about six standard errors apart.
+- One seed, CIFAR-10, and a 2.3M weight CNN. Quantization at 4 and 2 bit is weight-only; the paper quantizes activations at every width.
