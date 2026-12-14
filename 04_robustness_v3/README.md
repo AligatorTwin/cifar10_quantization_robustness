@@ -62,5 +62,4 @@ The paper's claim that L-inf is harsher than L-2 and L-1 is not testable here. W
 ## Side notes for me
 
 • `WCAR(all norms)`. It collapses to the L-1 column by construction. Use `WCAR(linf)` or PGD-linf.
-• `INT2-QAT` under AutoAttack. It moved from 7.70 to 13.22 between two training runs, about six standard errors, and it is the weakest model at 0.5/255 and the strongest at 2/255. That profile is consistent with gradient masking, not robustness.
-• Anything from `ORIGINAL`.
+• `INT2-QAT` under AutoAttack. It moved from 7.70 to 13.22 between two training runs, about six standard errors, and it is the weakest model at 0.5/255 and the strongest at 2/255. That profile is consistent with gradient masking.
