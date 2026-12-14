@@ -59,7 +59,7 @@ Of 10 testable assertions, 4 reproduce (AutoAttack is the strongest attack, AA >
 
 The paper's claim that L-inf is harsher than L-2 and L-1 is not testable here. With radius eps times 3072 the L-1 ball contains the others, so L-1 always wins.
 
-## Do not quote
+## Side notes for me
 
 • `WCAR(all norms)`. It collapses to the L-1 column by construction. Use `WCAR(linf)` or PGD-linf.
 • `INT2-QAT` under AutoAttack. It moved from 7.70 to 13.22 between two training runs, about six standard errors, and it is the weakest model at 0.5/255 and the strongest at 2/255. That profile is consistent with gradient masking, not robustness.
