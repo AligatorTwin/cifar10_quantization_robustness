@@ -6,7 +6,7 @@ There are three runs in the chain, not two:
 
 | run | notebook | AutoAttack | metrics layer | status |
 |---|---|---|---|---|
-| before | `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` | 1000 images, double-normalised (bug) | none | quote nothing from here |
+| before | `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` | 1000 images, double-normalised (bug) | none | pre-fix baseline |
 | after, pass 1 | export not kept; numbers in `07-12-2026.md` | 1000 images, fixed | none | superseded |
 | after, pass 2 | `Robustness_vs_Quantization_v3.ipynb` | **5000 images, fixed** | PRF, top-2, confusion | **current** |
 
@@ -70,7 +70,7 @@ At n=1000 and p≈0.08 the standard error is 0.86 pp, wider than the entire spre
 | INT4-QAT | 8.00 | 9.06 | +1.06 |
 | INT2-QAT | 7.70 | **13.22** | **+5.52** |
 
-Six models moved by 1.1 pp or less, which is sampling plus a different training run. **INT2-QAT moved 5.5 pp, about 6 standard errors.** 2-bit weight-only QAT is not reproducible across two training runs, so quote INT2-QAT never, or quote it with that range.
+Six models moved by 1.1 pp or less, which is sampling plus a different training run. **INT2-QAT moved 5.5 pp, about 6 standard errors.** 2-bit weight-only QAT is not reproducible across two training runs, so a single INT2-QAT figure carries roughly 5.5 pp of run-to-run uncertainty.
 
 ## WCAR(all norms), the collapse
 
@@ -86,7 +86,7 @@ Six models moved by 1.1 pp or less, which is sampling plus a different training 
 
 Both columns are identical to PGD-L-1 in their own run, and that is the honest reading of both. Before, L-1 and L-2 were no-ops so the L-inf column set the worst case. Now the L-1 ball at radius `eps × 3072` is so large that it strictly contains the L-2 and L-inf balls, so L-1 always wins and always sets the worst case.
 
-Either way `WCAR(all norms)` is not the paper's WCAR, which is L-inf based. Use `WCAR(linf)` or the PGD-L-inf column for any paper comparison.
+Either way `WCAR(all norms)` is not the paper's WCAR, which is L-inf based. `WCAR(linf)` or the PGD-L-inf column is the figure comparable with the paper.
 
 ## What did not change
 
@@ -101,7 +101,7 @@ Either way `WCAR(all norms)` is not the paper's WCAR, which is L-inf based. Use 
 
 This is the strongest evidence the fixes were surgical. The corruption, clean and L-inf families reproduce to within a third of a point, so nothing was changed that should not have been.
 
-One honest exception, the resize family. SR moves from 5.21 to 5.32 and mean resize accuracy from 35.78 to 36.24. Neither bug touches the resize path. The cause is that the runs are not bit identical: the training logs differ from epoch 1 (loss 1.5896 vs 1.5941). Resize is a no-attack family with no margin, so it shows weight differences first. **Do not read the 0.11 pp SR change as an effect of the patches.** (In pass 1 this change was 0.37 pp; pass 2 is closer, which supports the noise reading.)
+One honest exception, the resize family. SR moves from 5.21 to 5.32 and mean resize accuracy from 35.78 to 36.24. Neither bug touches the resize path. The cause is that the runs are not bit identical: the training logs differ from epoch 1 (loss 1.5896 vs 1.5941). Resize is a no-attack family with no margin, so it shows weight differences first. **The 0.11 pp SR change reflects run-to-run variation, not the patches.** (In pass 1 this change was 0.37 pp; pass 2 is closer, which supports the noise reading.)
 
 ## The metrics layer, after only
 
@@ -120,10 +120,26 @@ Precision, recall, F1, macro average, top-2 and the confusion matrix are in `Rob
 Three readings that matter:
 
 • **On clean data every healthy model collapses to accuracy.** Macro F1 sits 0.05 to 0.23 pp below accuracy for the six non-collapsed models. That is expected on a balanced test set, not a bug. The block earns its place only under attack, where the classes stop behaving alike.
-• **INT2-PTQ is the exception, and it is a warning about reading macro precision.** Macro P 54.01 against macro R 29.95. The model puts most of its mass on a few classes: airplane is caught 85.5% of the time, deer only 4.9%, frog 14.7%. Precision is averaged over all ten classes including the ones it almost never predicts, and the few predictions it does make there are usually right. Macro P and macro R therefore pull in opposite directions on a collapsed model. Read macro F1 (30.14) or recall.
+• **INT2-PTQ is the exception, and it is a warning about reading macro precision.** Macro P 54.01 against macro R 29.95. The model puts most of its mass on a few classes: airplane is caught 85.5% of the time, deer only 4.9%, frog 14.7%. Precision is averaged over all ten classes including the ones it almost never predicts, and the few predictions it does make there are usually right. Macro P and macro R therefore pull in opposite directions on a collapsed model. Macro F1 (30.14) and recall are the informative figures there.
 • **Top-2 tracks top-1.** FP32 92.26 vs 80.74 means its misses are usually near misses. The top-1 to top-2 gap stays between 10.8 and 12.8 pp down the table, so quantization is not producing wild off-manifold errors, just a narrower margin.
 
+## Claim evaluation, before vs after
 
+| claim | before | after | reproduced |
+|---|---|---|---|
+| 1. Quantized beats FP32 on adversarial | PTQ order 8 > 4 > 2 | PTQ 8 > 4 > 2, QAT 8 > 4 > 2 | no, higher bits win |
+| 1. Lower bits are tougher | false | false | no |
+| 2. FP32 beats quantized on natural | FP32 3rd of 7 | FP32 3rd of 7 | no |
+| 2. Higher bits are tougher on natural | PTQ order 8 > 4 > 2 | PTQ and QAT both 8 > 4 > 2 | yes |
+| 2. Quantized degrades faster with severity | not measured | FP32 drops 23.2 pp sev1→sev5, INT8-QAT 23.1 | no, curves are parallel |
+| 3. Impulse noise worst | defocus 20.4, elastic 20.9 | elastic 19.6, defocus 20.6 | no, impulse is mid pack at 29.2 |
+| 3. Brightness mildest | 72.59 | 72.60 | yes |
+
+The claim verdicts are identical in all three runs. That is the important line: **the bugs did not flip any conclusion.** They only made the L-1, L-2 and AutoAttack cells unusable. The finding that RobustMQ's claims 1 and 3 do not reproduce on CIFAR-10 with weight-only quantization stands, and now it stands on valid numbers with a usable AutoAttack column.
+
+Score against the paper's 10 testable assertions: **4 reproduce** (AutoAttack strongest, AA > PGD > FGSM, higher bits tougher on natural, brightness mildest), **1 partial** (glass blur, 5th of 15), **5 fail** (quantized above FP32 adversarially, lower bits tougher adversarially, FP32 above all quantized naturally, impulse noise worst, severity curves fanning).
+
+The paper's claim that L-inf is harsher than L-2 and L-1 is **not testable in this notebook**. With the `eps × 3072` radius the L-1 ball strictly contains the others, so L-1 always wins: FP32 reads 3.68 under PGD-l1 2/255 against 12.38 under PGD-linf. That is the scaling, not a model property.
 
 ## Why the claims fail, one line each
 
@@ -131,15 +147,14 @@ Three readings that matter:
 • **Claim 2 half fails because the model is too small.** On a 2.3M parameter CNN, FP32 and INT8 are the same function to within the noise, so "FP32 is cleanest" has nothing to bite on. The bit ordering part survives because it is a real effect.
 • **Claim 3 fails because it is a claim about ImageNet-C frequencies.** Elastic transform and defocus blur hurt this CNN more than impulse noise does; the paper's ranking comes from a ResNet-18 scale model on ImageNet, where impulse noise is genuinely the worst.
 
-## What to do next
+## Limitations and open questions
 
-• Quote the L-1, L-2 and AutoAttack columns from `Robustness_vs_Quantization_v3.ipynb` only. Never from ORIGINAL, and never from the pass-1 numbers in `07-12-2026.md`.
-• For any paper comparison use `WCAR(linf)` or the PGD-L-inf column, not `WCAR(all norms)`.
-• **Do not quote INT2-QAT.** It moved 5.5 pp under AutoAttack between two training runs, and it is both the weakest model at 0.5/255 (59.20, below FP32) and the strongest at 2/255 (13.22, above FP32). A non-monotonic profile like that is the signature of gradient masking, not robustness. Standard AutoAttack includes Square, so it is not purely gradient obfuscation, but the per-component breakdown is needed before any claim.
-• `WCAR(all norms)` collapsing to L-1 should either be relabelled as L-1 worst case or reported per norm. As it stands the name is misleading.
-• Three seeds before any claim, specifically to get an error bar on INT2-QAT.
-• Then Stage 3, activation quantization with Brevitas DoReFa and LSQ, to test the claim 1 explanation directly.
+• Only the current notebook carries usable L-1, L-2 and AutoAttack numbers. ORIGINAL predates the protocol fixes, and the pass-1 figures in `07-12-2026.md` predate AutoAttack at 5000 images.
+• `WCAR(all norms)` equals the L-1 result by construction, because the `eps × 3072` ball contains the others. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
+• INT2-QAT varies by 5.5 pp under AutoAttack between training runs. It is the weakest model at 0.5/255 (59.20) and the strongest at 2/255 (13.22); that non-monotonic profile is consistent with gradient masking rather than robustness. Standard AutoAttack includes Square, so it is not purely gradient obfuscation, but a per-component breakdown would settle it.
+• One seed. Error bars for the model-to-model gaps, INT2-QAT in particular, need at least three.
+• Stage 3, activation quantization with Brevitas DoReFa or LSQ, is what would test the claim-1 explanation directly.
 
 ## Known stale text in the notebook
 
-The markdown cell still says corruptions run on 1000 images (config is 2000), still says `AUTOATTACK_N` 1000 in the cost paragraph (config is 5000), and still estimates 40 to 70 minutes for a run that AutoAttack now dominates. These do not affect any number,
+The markdown cell still says corruptions run on 1000 images (config is 2000), still says `AUTOATTACK_N` 1000 in the cost paragraph (config is 5000), and still estimates 40 to 70 minutes for a run that AutoAttack now dominates. These do not affect any number, but they will mislead a reader who checks the config against the prose.

@@ -1,13 +1,13 @@
 # 04 Robustness study, v3
 
-The RobustMQ protocol brought up to the paper's own definitions, run on the same seven models as v2, with the full metric layer on top.
+The RobustMQ protocol brought up to the paper's own definitions, run on the same seven models as v2, with a full metric layer on top.
 
 ## Files
 
-• `Robustness_vs_Quantization_v3.ipynb` : **the run to quote.** 5000 images, all attacks, all metrics.
-• `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : the same notebook before the two protocol fixes. Kept only as the "before" column. Never quote a number from it.
-• `30-11-2026.md` : what was wrong with ORIGINAL, with the evidence that gave it away.
-• `07-12-2026.md` : the fix log. Reports pass-1 numbers, superseded.
+• `Robustness_vs_Quantization_v3.ipynb` : the current run. 5000 images, all attacks, all metrics.
+• `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : the same notebook before the two protocol fixes, retained to document the pre-fix state. Its L-1, L-2 and AutoAttack columns are not comparable with the current run.
+• `30-11-2026.md` : what was wrong with ORIGINAL, and the evidence that exposed it.
+• `07-12-2026.md` : the fix log. Reports the pass-1 numbers, which the current run supersedes.
 • `Comparison_Before_vs_Final.md` : the before/after table and the claim verdict.
 
 ## What v3 changes over v2
@@ -23,9 +23,9 @@ The RobustMQ protocol brought up to the paper's own definitions, run on the same
 
 • Colab or Kaggle, T4 GPU, run all.
 • Internet must be on. The notebook installs `imagecorruptions` and clones AutoAttack.
-• AutoAttack at 5000 images is the dominant cost. The "40 to 70 minutes" in `07-12-2026.md` predates that change and is too low.
+• AutoAttack at 5000 images is the dominant cost. The "40 to 70 minutes" quoted in `07-12-2026.md` predates that change and no longer holds.
 
-## Results, current run
+## Results
 
 5000 images, seed 42, SimpleCNN with 2,341,514 weights.
 
@@ -39,19 +39,35 @@ The RobustMQ protocol brought up to the paper's own definitions, run on the same
 | INT4-QAT | 81.28 | 12.98 | 9.06 | 42.92 | 37.96 | 53.30 | 6.04 |
 | INT2-QAT | 78.08 | 16.90 | 13.22 | 44.36 | 36.12 | 53.74 | 5.61 |
 
-Standard error is about +/-0.56 pp on clean and +/-0.38 pp on AutoAttack at these image counts. Read anything under about 1.1 pp as noise.
+Standard error is about +/-0.56 pp on clean and +/-0.38 pp on AutoAttack at these image counts, so gaps under about 1.1 pp sit inside the noise.
 
-At the paper's small budget 0.5/255 the WCAR order is INT8-PTQ 61.14, INT8-QAT 60.98, INT4-QAT 59.94, FP32 59.82, INT2-QAT 59.20, INT4-PTQ 56.64, INT2-PTQ 20.28. The largest gap over FP32 is 1.32 pp, which is inside 1.5 standard errors.
+At the paper's small budget 0.5/255 the WCAR order is INT8-PTQ 61.14, INT8-QAT 60.98, INT4-QAT 59.94, FP32 59.82, INT2-QAT 59.20, INT4-PTQ 56.64, INT2-PTQ 20.28. The largest gap over FP32 is 1.32 pp, inside 1.5 standard errors.
 
-Per class detail: clean macro F1 tracks accuracy to within 0.25 pp on the six healthy models (FP32 80.69), and top 2 runs 10.8 to 12.8 pp above top 1, so misses are near misses rather than a different prediction entirely.
+## Classification metrics
+
+The confusion matrices also give per class precision, recall and F1, the macro average, support and top 2. Headline values:
+
+| model | clean macro F1 | clean top 2 | PGD-linf F1 | AA F1 |
+|---|---|---|---|---|
+| FP32 | 80.69 | 92.26 | 12.72 | 9.17 |
+| INT8-PTQ | 80.48 | 92.10 | 13.25 | 9.12 |
+| INT8-QAT | 80.94 | 92.16 | 14.47 | 9.96 |
+| INT4-PTQ | 78.16 | 90.64 | 13.01 | 9.44 |
+| INT2-PTQ | 30.14 | 50.20 | 4.16 | 3.13 |
+| INT4-QAT | 81.11 | 92.10 | 13.03 | 9.13 |
+| INT2-QAT | 77.85 | 90.86 | 16.68 | 13.23 |
+
+On clean data macro F1 sits 0.05 to 0.23 pp below accuracy for the six healthy models, as expected on a balanced test set; top 2 runs 10.8 to 12.8 pp above top 1, so misses are near misses rather than a different prediction entirely. The block earns its place under attack and corruption, where the classes stop behaving alike.
+
+INT2-PTQ is the exception. Its macro precision (54.01) is far above its recall (29.95) because it rarely predicts several classes and is usually right when it does, so macro F1 and recall are the informative figures for a collapsed model.
 
 ## What the results say
 
 • 8 bit ties with 32 bit in every family. Nothing is gained and nothing is lost.
 • 4 bit pays about 2.5 points clean, and the plain 4 bit model is the clear loser under corruptions (mNR 33.84).
 • 2 bit without QAT is not a model (29.88 clean). With QAT it recovers to 78.08.
-• Bit order is monotone, 8 > 4 > 2, in both PTQ and QAT, for adversarial and natural robustness alike. That is the reverse of the paper's adversarial claim.
-• AutoAttack is strictly stronger than PGD-linf on all seven models. That is the sanity check that the column is now correct.
+• Bit order is monotone, 8 > 4 > 2, in both PTQ and QAT, for natural robustness and at the mild adversarial budget. Under strong attacks the order is not monotone; see the limitations below.
+• AutoAttack is strictly stronger than PGD-linf on all seven models. That is the sanity check that the column is correct.
 
 ## Against the paper
 
@@ -59,7 +75,9 @@ Of 10 testable assertions, 4 reproduce (AutoAttack is the strongest attack, AA >
 
 The paper's claim that L-inf is harsher than L-2 and L-1 is not testable here. With radius eps times 3072 the L-1 ball contains the others, so L-1 always wins.
 
-## Side notes for me
+## Limitations
 
-• `WCAR(all norms)`. It collapses to the L-1 column by construction. Use `WCAR(linf)` or PGD-linf.
-• `INT2-QAT` under AutoAttack. It moved from 7.70 to 13.22 between two training runs, about six standard errors, and it is the weakest model at 0.5/255 and the strongest at 2/255. That profile is consistent with gradient masking.
+• `WCAR(all norms)` is dominated by L-1. With radius eps times 3072 the L-1 ball contains the L-2 and L-inf balls, so the aggregate equals the L-1 result. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
+• The bit ordering is not monotone under the strong attacks. At PGD-linf 2/255 the QAT order is INT2 16.90, INT8 14.26, INT4 12.98, and INT2-QAT is also the weakest model at 0.5/255. That pattern is consistent with gradient masking rather than robustness; a per-component AutoAttack breakdown would settle it.
+• INT2-QAT is not stable across training runs. AutoAttack survival was 7.70 in one run and 13.22 in the next, about six standard errors apart.
+• One seed, CIFAR-10, and a 2.3M weight CNN. Quantization at 4 and 2 bit is weight-only; the paper quantizes activations at every width.
