@@ -4,7 +4,8 @@ The RobustMQ protocol brought up to the paper's own definitions, run on the same
 
 ## Files
 
-- `Robustness_vs_Quantization_v3.ipynb` : the current run. 5000 images, all attacks, all metrics.
+- Robustness_vs_Quantization_v3.ipynb : the current run. 5000 images, all attacks, all metrics.
+- `Robustness_v3_step1_step2.ipynb` : follow-up run. Adds weight+activation QAT (W8A8/W4A4/W2A2), 3-seed stability, and an AutoAttack per-component breakdown (APGD-CE/DLR, FAB, Square).
 - `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : the same notebook before the two protocol fixes, retained to document the pre-fix state. Its L-1, L-2 and AutoAttack columns are not comparable with the current run.
 - `30-11-2026.md` : what was wrong with ORIGINAL, and the evidence that exposed it.
 - `07-12-2026.md` : the fix log. Reports the pass-1 numbers, which the current run supersedes.
