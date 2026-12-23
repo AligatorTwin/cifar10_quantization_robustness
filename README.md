@@ -10,14 +10,14 @@ Four stages, one folder each, plus the shared documents and the link bundle.
 - 4 bit still works. About 1.18 MB, roughly 2 to 3 points of accuracy gone.
 - 2 bit does not work unless the model is trained with the rounding switched on. 24 percent plain, 76 percent trained.
 - Under attacks, 8 bit behaves like 32 bit and 4 bit loses a little. The trained 2 bit model is the hardest to break under every attack in every run, but it swings by 5 points between runs, so treat that as unresolved rather than a result.
-- The RobustMQ paper's claims mostly do not carry over to CIFAR 10. Only 4 of 10 testable assertions reproduce, with 1 partial. Details in `04_robustness_v3/Comparison_Before_vs_Final.md`.
+- The RobustMQ paper's claims mostly do not carry over to CIFAR 10. Only 4 of 10 testable assertions reproduce, with 1 partial. The v4 follow-up also quantized activations (weight+activation QAT, 3 seeds, AutoAttack component breakdown) and the bit order still did not flip; details in `04_robustness_v3/README.md` and `04_robustness_v3/Comparison_Before_vs_Final.md`.
 
 ## Folders
 
 - `01_first_attempt` : the first try. It failed. Kept for the record, with the defects report.
 - `02_quantization` : the real study. A CNN, CIFAR 10, 8, 4 and 2 bit versions.
 - `03_robustness` : the same models under attacks, corruptions and resize, through v2.
-- `04_robustness_v3` : the current run. Protocol corrected to the paper, full metric layer. Start here.
+- `04_robustness_v3` : v3/v4 robustness runs. v3 corrects the protocol and metrics; v4 adds weight+activation QAT and stability checks. Start here.
 - `docs` : the experiment flowchart, plus archived earlier READMEs.
 - `share` : repository and Colab links.
 
@@ -46,6 +46,6 @@ Each stage folder has its own README with that stage's results.
 ## Limits
 
 - CIFAR 10 and one small model. Not ImageNet, not a large architecture.
-- One seed per run. Differences under about 1.2 points sit inside the noise.
+- v3 is 1 seed; v4 runs 3 seeds but still one small setup. Differences under about 1.2 points sit inside the noise.
 - The low bit models store few bit weights but still compute in float, since PyTorch has no 4 bit or 2 bit CPU kernels.
-- Quantization at 4 and 2 bit is weights only. The paper quantizes activations too, which is the main reason its claims do not carry over.
+- v3 quantized 4/2 bit as weights only. v4 also tested weight+activation QAT (W8A8/W4A4/W2A2, symmetric STE) and the bit order still did not flip; W2A2 collapsed and W4A4 needs a component breakdown. The remaining gap to the paper is likely model/dataset scale or a stronger learned activation-quantization method (LSQ/PACT/Brevitas), not the weight-only setting alone.
