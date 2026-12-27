@@ -9,9 +9,7 @@ RobustMQ-style robustness evaluation on the same CIFAR-10 SimpleCNN family, with
 - `Robustness_v3_step1_step2_fast.ipynb` : current paired step-1 + step-2 notebook (ResNet-18 / CIFAR-10). One cell per seed (`run_seed(42/43/44)`), checkpointed (models, eval state, AA progress), flushed progress prints and per-seed CSV export/download.
 - `ResNet18_paired_report.md` : ResNet-18 results report — step-1 table, step-2 AutoAttack breakdown, gradient-masking check and findings.
 - `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : pre-fix v3 notebook, retained to document the L-1/L-2/AutoAttack protocol bugs. Its L-1, L-2 and AutoAttack columns are not comparable with the corrected runs.
-- `30-11-2026.md` : what was wrong in ORIGINAL, and the evidence.
-- `07-12-2026.md` : v3 fix log (pass-1 numbers, superseded by the final v3 run).
-- `Comparison_Before_vs_Final.md` : v3 before/after table and claim verdict.
+- `Comparison_Before_vs_Final.md` : v3 before/after table, the two protocol bugs and their evidence, and the claim verdict.
 
 ## What changed across v3 and v4
 

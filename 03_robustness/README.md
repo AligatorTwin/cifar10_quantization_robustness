@@ -3,7 +3,6 @@
 The same models as the quantization study, hit with attacks, bad image conditions and resize.
 
 - Notebooks : `Robustness_vs_Quantization.ipynb` (first run, results inside), `Robustness_vs_Quantization_v2.ipynb` (the full run)
-- Work log : `02-11-2026.md`
 
 The design follows the RobustMQ paper on the robustness of quantized models.
 
@@ -22,6 +21,7 @@ The design follows the RobustMQ paper on the robustness of quantized models.
 - mNR, mean accuracy over all corruptions
 - NCI, relative corruption drop
 - SR, spread of accuracy over the resize modes
+- Transfer matrix between models: how well an attack made for one model transfers to another
 
 ## Full results, 5000 test photos, 7 models
 

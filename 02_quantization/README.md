@@ -5,7 +5,6 @@ Train a small CNN on CIFAR 10, then quantize that same trained model to 8 bit an
 - Notebook : `Quantization_FP32_vs_INT8.ipynb`
 - Metrics write up : `Metrics_Explained.docx`
 - Report : `02_New_Implementation_FP32_vs_INT8.docx`
-- Work log : `27-10-2026.md`
 
 ## How to run
 

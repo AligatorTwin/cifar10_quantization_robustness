@@ -4,7 +4,6 @@ The first version of this work. It did not produce a quantized model. Kept becau
 
 - Notebook : `Untitled12.ipynb`
 - Report : `01_Previous_Attempt_And_Defects.docx`
-- Work log : `19-10-2026.md`
 
 ## What it tried to do
 

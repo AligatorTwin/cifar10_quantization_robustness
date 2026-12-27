@@ -7,7 +7,7 @@ There are three runs in the chain, not two:
 | run | notebook | AutoAttack | metrics layer | status |
 |---|---|---|---|---|
 | before | `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` | 1000 images, double-normalised (bug) | none | pre-fix baseline |
-| after, pass 1 | export not kept; numbers in `07-12-2026.md` | 1000 images, fixed | none | superseded |
+| after, pass 1 | export not kept | 1000 images, fixed | none | superseded |
 | after, pass 2 | `Robustness_vs_Quantization_v3.ipynb` | **5000 images, fixed** | PRF, top-2, confusion | **current** |
 
 The "before" column below is ORIGINAL. The "after" column is pass 2. Where passes 1 and 2 differ materially it is called out, because pass 2 is a fresh training run, not a re-scored pass 1.
