@@ -149,7 +149,7 @@ The paper's claim that L-inf is harsher than L-2 and L-1 is **not testable in th
 
 ## Limitations and open questions
 
-- Only the current notebook carries usable L-1, L-2 and AutoAttack numbers. ORIGINAL predates the protocol fixes, and the pass-1 figures in `07-12-2026.md` predate AutoAttack at 5000 images.
+- Only the current notebook carries usable L-1, L-2 and AutoAttack numbers. ORIGINAL predates the protocol fixes, and the pass-1 figures (export not kept) predate AutoAttack at 5000 images.
 - `WCAR(all norms)` equals the L-1 result by construction, because the `eps × 3072` ball contains the others. `WCAR(linf)` or the PGD-linf column is the figure comparable with the paper.
 - INT2-QAT varies by 5.5 pp under AutoAttack between training runs. It is the weakest model at 0.5/255 (59.20) and the strongest at 2/255 (13.22); that non-monotonic profile is consistent with gradient masking rather than robustness. Standard AutoAttack includes Square, so it is not purely gradient obfuscation, but a per-component breakdown would settle it.
 - One seed. Error bars for the model-to-model gaps, INT2-QAT in particular, need at least three.
