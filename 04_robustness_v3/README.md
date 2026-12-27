@@ -5,8 +5,9 @@ RobustMQ-style robustness evaluation on the same CIFAR-10 SimpleCNN family, with
 ## Files
 
 - `Robustness_vs_Quantization_v3.ipynb` : v3 run. 5000 images, all attacks, all metrics, weight-only quantization (1 seed).
-- `v4-pt2.ipynb` : latest run (step 1 + step 2). Adds weight+activation QAT (W8A8/W4A4/W2A2), 3 seeds, and an AutoAttack per-component breakdown.
-- `Robustness_v3_step1_step2.ipynb` : the same step-1/step-2 notebook template (clean copy).
+- `v4-pt2.ipynb` : v4 run (step 1 + step 2). Adds weight+activation QAT (W8A8/W4A4/W2A2), 3 seeds, and an AutoAttack per-component breakdown.
+- `Robustness_v3_step1_step2_fast.ipynb` : current paired step-1 + step-2 notebook (ResNet-18 / CIFAR-10). One cell per seed (`run_seed(42/43/44)`), checkpointed (models, eval state, AA progress), flushed progress prints and per-seed CSV export/download.
+- `ResNet18_paired_report.md` : ResNet-18 results report — step-1 table, step-2 AutoAttack breakdown, gradient-masking check and findings.
 - `Robustness_vs_Quantization_v3.ORIGINAL.ipynb` : pre-fix v3 notebook, retained to document the L-1/L-2/AutoAttack protocol bugs. Its L-1, L-2 and AutoAttack columns are not comparable with the corrected runs.
 - `30-11-2026.md` : what was wrong in ORIGINAL, and the evidence.
 - `07-12-2026.md` : v3 fix log (pass-1 numbers, superseded by the final v3 run).
@@ -18,6 +19,14 @@ RobustMQ-style robustness evaluation on the same CIFAR-10 SimpleCNN family, with
 - v3 quantized 4/2-bit models as weight-only (activations stayed FP32). That left one open explanation for the mismatch with RobustMQ, because the paper quantizes activations too.
 - v4 (step 1) added weight+activation QAT models (`W8A8-QAT`, `W4A4-QAT`, `W2A2-QAT`, symmetric fake-quant with STE) alongside the same weight-only family, so the comparison isolates the effect of quantizing activations.
 - v4 (step 2) ran 3 seeds (42/43/44) and broke AutoAttack into components (`apgd-ce`, `apgd-t`, `fab-t`, `square`) to measure run-to-run variance and check for gradient masking.
+
+## ResNet-18 / CIFAR-10 extension (step 1 + step 2)
+
+The same protocol was rerun on `QuantResNet18` (CIFAR-32×32) instead of the SimpleCNN: 3 seeds, 5000 step-1 images, 2000 corruption images, 1000 AutoAttack images, AA models `FP32, INT8-QAT, INT4-QAT, INT2-QAT, W4A4-QAT, W2A2-QAT`. Full tables and paired/unpaired consistency in `ResNet18_paired_report.md`.
+
+- Step 1 (3-seed mean, clean / PGD-linf 2/255 / WCAR(linf) 0.5/255 / mNR): FP32 84.78 / 8.92 / 64.12 / 37.68; INT8-QAT 86.35 / 12.43 / 68.47 / 39.56; INT4-QAT 89.27 / 7.10 / 67.84 / 39.42; INT2-QAT 88.60 / 7.87 / 68.51 / 37.92; W8A8-QAT 89.77 / 6.39 / 68.05 / 39.25; W4A4-QAT 86.25 / 29.70 / 70.97 / 36.77; W2A2-QAT collapsed (~10%).
+- Step 2 (3-seed AA worst component at 2/255): FP32 5.30, INT8-QAT 6.87, INT4-QAT 3.13, INT2-QAT 3.77, W4A4-QAT 33.87, W2A2-QAT 10.47 (collapsed). No gradient masking on the healthy models (`square − min_gradient` between +35 and +53 pp).
+- The bit order still does not flip: PTQ `8 > 4 > 2`; W+A `W4A4 > W8A8 > W2A2` (W2A2 collapsed); natural `8 > 4 > 2`.
 
 ## v3 results (weight-only, 1 seed)
 
@@ -76,11 +85,13 @@ v3: 4/10 assertions reproduced, 1 partial, 5 failed (see `Comparison_Before_vs_F
 
 v4 does not change that score. The headline RobustMQ claim (lower bit width => stronger adversarial robustness) is still not reproduced on this setup, even after quantizing activations. The remaining plausible reasons are model/dataset scale (ResNet-18 / larger data, as in the paper) and a stronger learned activation-quantization method (e.g. LSQ/PACT/Brevitas) rather than symmetric STE fake-quant.
 
+The ResNet-18 extension (`ResNet18_paired_report.md`) also does not reproduce the claim, and it confirms W4A4's high adversarial robustness is not gradient masking. The remaining gap is a learned activation-quantization method (LSQ/PACT/Brevitas) and the paper's ImageNet scale.
+
 ## Limitations
 
 - `W2A2-QAT` collapsed in this run; 2-bit weight+activation QAT needs a different training recipe before it can be compared fairly.
-- `W4A4-QAT` high-budget robustness is not covered by the AA per-component breakdown.
+- `W4A4-QAT` high-budget robustness is not covered by the AA per-component breakdown in v4 (SimpleCNN); the ResNet-18 run adds W4A4 to the AA breakdown and confirms the effect.
 - v4 uses symmetric STE fake-quant for W+A, not a learned-scale method (LSQ/PACT/Brevitas).
-- CIFAR-10, one small CNN (2.3M params), 3 seeds. This is still not the paper's ImageNet/ResNet setting.
+- CIFAR-10, 3 seeds. v4 uses one small CNN (2.3M params); the ResNet-18 extension covers the model/scale axis but is still CIFAR-10, not ImageNet.
 - The v3 `WCAR(all norms)` is dominated by L-1 (L-1 ball contains L-2/L-inf at the scaled radius); use `WCAR(linf)` for paper comparison.
 - The raw v4 log prints an unnormalized `FP32 clean (5000)` sanity value; reported metrics use the normalized evaluation path.

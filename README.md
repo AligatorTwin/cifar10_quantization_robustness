@@ -17,7 +17,7 @@ Four stages, one folder each, plus the shared documents and the link bundle.
 - `01_first_attempt` : the first try. It failed. Kept for the record, with the defects report.
 - `02_quantization` : the real study. A CNN, CIFAR 10, 8, 4 and 2 bit versions.
 - `03_robustness` : the same models under attacks, corruptions and resize, through v2.
-- `04_robustness_v3` : v3/v4 robustness runs. v3 corrects the protocol and metrics; v4 adds weight+activation QAT and stability checks. Start here.
+- `04_robustness_v3` : v3/v4 robustness runs. v3 corrects the protocol and metrics; v4 adds weight+activation QAT and stability checks. Also holds the ResNet-18 extension (`Robustness_v3_step1_step2_fast.ipynb`, `ResNet18_paired_report.md`). Start here.
 - `docs` : the experiment flowchart, plus archived earlier READMEs.
 - `share` : repository and Colab links.
 
