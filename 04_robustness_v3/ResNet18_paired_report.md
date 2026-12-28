@@ -1,5 +1,11 @@
 # ResNet-18 / CIFAR-10 quantized robustness — results report
 
+> **Update (Dec 2026):** this report documents the earlier ResNet-18 runs: two "unpaired" result
+> sets (step-1 run and step-2 run from separate training runs) plus the first interrupted paired
+> attempt. The paired run (same models for step 1 and step 2) was later completed for step 1 on
+> all 3 seeds and for AutoAttack on seeds 42–43 (seed 44 AA did not finish). For reporting use
+> `v3_s12_final/README.md` and the CSVs in `v3_s12_final/`; this file is kept for the record.
+
 Status as of the latest logs. All numbers are from the ResNet-18 (CIFAR-adapted `QuantResNet18`) runs with the v3/v4 protocol:
 
 - CIFAR-10, 10 classes
@@ -13,7 +19,7 @@ Two **complete** result sets exist (protocol-identical, but from separate traini
 - **Step 1** (3 seeds) — full per-seed + aggregate step-1 metrics.
 - **Step 2** (3 seeds) — AutoAttack per-component breakdown + gradient-masking check.
 
-A **paired** run (same trained models for step 1 and step 2) was started afterwards: seeds 42 and 43 finished their evaluation and AutoAttack breakdown, seed 44 was interrupted, and the checkpoint files were lost when the Kaggle session ended (ephemeral `/kaggle/working`). The paired AutoAttack numbers for seeds 42–43 survive in the run log and are reported in section 4.
+A **paired** run (same trained models for step 1 and step 2) was started afterwards: seeds 42 and 43 finished their evaluation and AutoAttack breakdown, seed 44 was interrupted, and the checkpoint files were lost when the Kaggle session ended (ephemeral `/kaggle/working`). The paired AutoAttack numbers for seeds 42–43 survive in the run log and are reported in section 4. This paired run was later resumed on Kaggle from the saved model checkpoints (seeds 42 and 43 completed; seed 44 finished step 1 and only `FP32` + part of `INT8-QAT` of its AutoAttack). The final paired tables are in `v3_s12_final/`.
 
 ---
 
@@ -138,6 +144,8 @@ Paired mean over seeds 42–43 (2 seeds):
 
 The paired step-1 metric tables for seeds 42–43 were not computed before the session ended (metric cells run after the full seed loop), so they are missing. No checkpoint files (.pt) survived: `/kaggle/working` is wiped when a Kaggle session stops.
 
+Later the paired run was resumed on Kaggle from the saved model checkpoints: seeds 42 and 43 finished step 1 and AutoAttack (their final CSVs and PRF are in `v3_s12_final/`), and seed 44 finished step 1 (`v3_s12_seed44_step1.pt`). Seed 44's AutoAttack did not finish.
+
 ---
 
 ## 4. Consistency: paired vs unpaired AutoAttack
@@ -178,16 +186,18 @@ The paired re-run reproduces the unpaired AA numbers to ~0–2 pp per model, con
 
 ## 6. Limitations / open items
 
-- The paired run is incomplete: paired step-1 metrics are missing for seeds 42–43 and seed 44 is not done. The complete 3-seed results are the unpaired step-1 and step-2 tables (sections 1–2), which are protocol-valid but come from two separate training runs.
+- The paired run is now complete for step 1 (3 seeds) and for AutoAttack on seeds 42–43; seed 44's AutoAttack did not finish. Use `v3_s12_final/` for reporting. Sections 1–2 above are the earlier unpaired runs (protocol-valid but from separate training runs).
 - ResNet-18 (CIFAR-32×32), 3 seeds; not the paper's ImageNet/large-model setting.
 - Weight+activation QAT uses symmetric STE fake-quant (no learned scales like LSQ/PACT); W2A2 collapse suggests the 2-bit recipe is the limiting factor.
 - Earlier SimpleCNN results (v3/v4) are documented separately in `04_robustness_v3/README.md` and `Comparison_Before_vs_Final.md`; the verdicts there are the same (claim 1 not reproduced; 4/10 assertions reproduce, 1 partial, 5 fail).
 
 ---
 
-## 7. How to finish the paired run
+## 7. What is left / how to rerun
 
-Use `04_robustness_v3/Robustness_v3_step1_step2_fast.ipynb` (commit `41872ec`): it now has three separate cells (`run_seed(42)`, `run_seed(43)`, `run_seed(44)`), each one runs the full paired pipeline for that seed, prints the per-seed table and exports:
+The paired step-1 and AutoAttack tables are done for seeds 42–43, and step 1 is done for seed 44 (`v3_s12_final/`). The only open item is seed 44's AutoAttack breakdown (FP32 done, INT8-QAT partial). From the saved `v3_s12_seed44_models.pt` checkpoint, `04_robustness_v3/finish_seed44_colab.ipynb` reruns it on a GPU (it loads the checkpoint without retraining; `run_aa_components` resumes from `v3_s12_aa_progress_seed44.csv`).
+
+To redo a seed from scratch use `04_robustness_v3/Robustness_v3_step1_step2_fast.ipynb`: three cells (`run_seed(42)`, `run_seed(43)`, `run_seed(44)`), each runs the full paired pipeline and exports:
 - `v3_s12_per_seed_seed{seed}.csv`
 - `v3_s12_autoattack_components_seed{seed}.csv`
 - combined `v3_s12_per_seed.csv` / `v3_s12_autoattack_components.csv`

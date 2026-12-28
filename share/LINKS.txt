@@ -15,7 +15,10 @@ https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/04_rob
 ResNet-18 extension: paired step 1 + step 2 notebook (run one seed per session), open in Colab
 https://colab.research.google.com/github/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/Robustness_v3_step1_step2_fast.ipynb
 
-ResNet-18 extension: results report
+ResNet-18 extension: final results (3 seeds, tables + PRF + AA)
+https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/v3_s12_final/README.md
+
+ResNet-18 extension: earlier report (unpaired runs)
 https://github.com/AligatorTwin/cifar10_quantization_robustness/blob/main/04_robustness_v3/ResNet18_paired_report.md
 
 Robustness study, v3 before the protocol fixes (before baseline, do not quote)

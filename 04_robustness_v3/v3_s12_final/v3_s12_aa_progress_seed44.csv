@@ -1,0 +1,3 @@
+seed,model,apgd-ce,apgd-t,fab-t,square,AA_worst_component
+44,FP32,5.5,5.7,6.2,43.0,5.5
+44,INT8-QAT,7.2,6.9,,,

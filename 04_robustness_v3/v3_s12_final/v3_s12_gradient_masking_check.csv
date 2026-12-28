@@ -1,0 +1,7 @@
+model,min_gradient_attack_mean,square_mean,square_minus_grad_min
+FP32,4.45,40.8,36.35
+INT8-QAT,5.85,45.75,39.9
+INT4-QAT,3.15,41.4,38.25
+INT2-QAT,4.4,43.35,38.95
+W4A4-QAT,31.4,84.65,53.25
+W2A2-QAT,10.7,10.7,0.0
