@@ -35,6 +35,15 @@ and the 2-bit weight+activation model collapses. Everything below is how I got t
 - `Comparison_Before_vs_Final.md` : v3 before/after table, the two protocol bugs and their
   evidence, and the claim verdict.
 
+## Work logs
+
+- `25-11-2026.md` : v3 protocol bugs and fixes, the metrics layer
+- `01-12-2026.md` : v3 pass 2 run and the claim score
+- `09-12-2026.md` : comparison document and cleanup
+- `15-12-2026.md` : v4 design, weight + activation QAT, 3 seeds
+- `23-12-2026.md` : v4 results and the start of the ResNet 18 extension
+- `28-12-2026.md` : seed 44 recovery, final bundle, cleanup, report
+
 ## What changed across v3 and v4
 
 - v3 fixed the protocol: FGSM/PGD L-inf, L-1, L-2 plus AutoAttack L-inf; budgets

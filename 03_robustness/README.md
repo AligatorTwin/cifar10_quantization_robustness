@@ -4,6 +4,13 @@ The same models as the quantization study, hit with attacks, bad image condition
 
 - Notebooks : `Robustness_vs_Quantization.ipynb` (first run, results inside), `Robustness_vs_Quantization_v2.ipynb` (the full run)
 
+## Work logs
+
+- `04-11-2026.md` : study design, attacks, corruptions, resize
+- `10-11-2026.md` : the gradient twin and v1
+- `16-11-2026.md` : two bugs, v2 design
+- `24-11-2026.md` : v2 results and the README
+
 The design follows the RobustMQ paper on the robustness of quantized models.
 
 ## What gets thrown at the models

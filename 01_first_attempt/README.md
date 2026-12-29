@@ -5,6 +5,14 @@ The first version of this work. It did not produce a quantized model. Kept becau
 - Notebook : `Untitled12.ipynb`
 - Report : `01_Previous_Attempt_And_Defects.docx`
 
+## Work logs
+
+- `02-09-2026.md` : setup and reading the paper
+- `08-09-2026.md` : the first notebook
+- `17-09-2026.md` : first runs, the demo path always won
+- `24-09-2026.md` : checked what it actually did
+- `29-09-2026.md` : defects report, closed and restarted
+
 ## What it tried to do
 
 - Train a small model on images, quantize it to 8 bit, test both and compare.

@@ -6,6 +6,14 @@ Train a small CNN on CIFAR 10, then quantize that same trained model to 8 bit an
 - Metrics write up : `Metrics_Explained.docx`
 - Report : `02_New_Implementation_FP32_vs_INT8.docx`
 
+## Work logs
+
+- `02-10-2026.md` : new notebook, real CIFAR 10, the CNN
+- `07-10-2026.md` : 32 bit baseline and real 8 bit quantization
+- `15-10-2026.md` : 8 bit results and the proof cell
+- `20-10-2026.md` : 4 bit and the extra cells
+- `28-10-2026.md` : per class metrics and the write up
+
 ## How to run
 
 - Open in Colab, set the runtime to T4 GPU, run all.
