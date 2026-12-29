@@ -1,3 +1,5 @@
+# CIFAR 10 quantization and robustness
+
 What happens to a neural network when its numbers are rounded down to fewer bits, and how much that changes its behaviour under attacks and bad image quality.
 
 Four stages, one folder each, plus the shared documents and the link bundle. Each stage has dated work logs, one per week: September in `01`, October in `02`, November in `03`, and late November plus December in `04`.
@@ -16,7 +18,7 @@ Four stages, one folder each, plus the shared documents and the link bundle. Eac
 - `02_quantization` : the real study. A CNN, CIFAR 10, 8, 4 and 2 bit versions. Work logs for October.
 - `03_robustness` : the same models under attacks, corruptions and resize, through v2. Work logs for November.
 - `04_robustness_v3` : v3/v4 robustness runs. v3 corrects the protocol and metrics; v4 adds weight+activation QAT and stability checks. Also holds the ResNet-18 extension (`Robustness_v3_step1_step2_fast.ipynb`, `ResNet18_paired_report.md`) and its final results bundle `v3_s12_final/`. Work logs for late November and December. Start here.
-- `docs` : the experiment flowchart and the work report (`HSBI_Work_Report_Muhammad_Ubaid_Ur_Rehman_Aug-Dec_2026.docx`).
+- `docs` : the experiment flowchart and the work report (`docs/HSBI_Work_Report_Muhammad_Ubaid_Ur_Rehman_Aug-Dec_2026.docx`, also as pdf).
 - `share` : repository and Colab links.
 
 Each stage folder has its own README with that stage's results and a list of its dated work logs.
@@ -24,7 +26,7 @@ Each stage folder has its own README with that stage's results and a list of its
 ## Where to start
 
 - The quantization story: `02_quantization/README.md`.
-- The paper comparison: `04_robustness_v3/README.md`, then `Comparison_Before_vs_Final.md`.
+- The paper comparison: `04_robustness_v3/README.md`, then `04_robustness_v3/Comparison_Before_vs_Final.md`.
 - The ResNet-18 numbers: `04_robustness_v3/v3_s12_final/README.md`.
 - The work report: `docs/HSBI_Work_Report_Muhammad_Ubaid_Ur_Rehman_Aug-Dec_2026.docx`.
 - How the project got here: `01_first_attempt/`, then `02_quantization/`, `03_robustness/`, `04_robustness_v3/` (with the dated work logs in each folder).
